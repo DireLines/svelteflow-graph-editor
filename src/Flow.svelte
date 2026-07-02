@@ -29,6 +29,7 @@
     MIN_PADDING,
   } from "./graph";
   import CustomNode from "./CustomNode.svelte";
+  import NodeEditModal from "./NodeEditModal.svelte";
   import { saveGraphToLocalStorage, loadGraphFromLocalStorage, undo, redo, getUndoRedoState } from "./save-load";
   import { addPositions, subPositions, getBoundingRect, getNodeRectLocalCoordinates } from "./math";
   import { getNodeLabelElement } from "./nodeElements";
@@ -62,6 +63,7 @@
   let undoRedoState = $state.raw(getUndoRedoState());
 
   let hoveredNodeId: string | null = null;
+  let editingNodeId = $state<string | null>(null);
   type ImportMode = "replace" | "merge" | "as-node";
   let importMode = $state<ImportMode>("replace");
   let compressOnSave = $state(true);
@@ -636,6 +638,7 @@
   globals.setFocusedNode = setFocusedNode;
   globals.resizeNodeToEncapsulateChildren = resizeNodeToEncapsulateChildren;
   globals.duplicateNode = duplicateNode;
+  globals.editNodeMetadata = (id: string) => (editingNodeId = id);
   //in case link gets broken
   $effect(() => {
     globals.refresh = refresh;
@@ -643,6 +646,7 @@
     globals.setFocusedNode = setFocusedNode;
     globals.resizeNodeToEncapsulateChildren = resizeNodeToEncapsulateChildren;
     globals.duplicateNode = duplicateNode;
+    globals.editNodeMetadata = (id: string) => (editingNodeId = id);
   });
 </script>
 
@@ -752,6 +756,10 @@
     <!--TODO node search bar-->
   </Panel>
 </SvelteFlow>
+
+{#if editingNodeId}
+  <NodeEditModal nodeId={editingNodeId} onClose={() => (editingNodeId = null)} />
+{/if}
 
 <style>
   .flow-root {

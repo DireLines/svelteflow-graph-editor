@@ -132,7 +132,7 @@
     onclick={() => setTaskState(true, false)}>✓</button
   >
   <div class="hover-menu-divider"></div>
-  <!-- <button title="edit" onclick={() => console.log("edit")}>✏️</button> -->
+  <button title="edit" onclick={() => globals.editNodeMetadata(id)}>✎</button>
   <button title="duplicate" onclick={() => globals.duplicateNode(id)}>⧉</button>
   <button
     title="focus node"

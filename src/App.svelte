@@ -9,6 +9,7 @@
     setFocusedNode: null,
     resizeNodeToEncapsulateChildren: null,
     duplicateNode: null,
+    editNodeMetadata: null,
   });
 </script>
 
