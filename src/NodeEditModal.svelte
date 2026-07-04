@@ -22,39 +22,56 @@
     globals.refresh();
   };
   const handleLabelKeydown = (e: KeyboardEvent) => {
+    // stop here so the outer handler / app shortcuts don't also fire
     e.stopPropagation();
     if (e.key === "Enter") {
       e.preventDefault();
-      labelEditable.blur();
+      labelEditable.blur(); // triggers handleLabelBlur -> saves label
     }
   };
 
-  // resize the edited node to fit its children, then close
-  const closeModal = async () => {
+  const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+
+  // by default persist the user's edits; Cancel passes commit=false.
+  // resize the edited node to fit its children (its label may have changed), then close.
+  const closeModal = async (commit = true) => {
+    if (commit) {
+      globals.graph.updateNode(nodeId, { label, description });
+    }
     await globals.refresh();
+    await nextFrame(); // let the new label paint so its size is measured correctly
     globals.resizeNodeToEncapsulateChildren(nodeId, {});
     globals.refresh();
     onClose();
   };
 
-  const save = () => {
-    globals.graph.updateNode(nodeId, { label, description });
-    closeModal();
-  };
+  const save = () => closeModal(true);
+  const cancel = () => closeModal(false);
 
+  // bubble-phase handler: inner (title / textarea) handlers run first
   const handleKeydown = (e: KeyboardEvent) => {
-    e.stopPropagation();
+    e.stopPropagation(); // keep app/svelteflow shortcuts from firing while editing
     if (e.key === "Escape") {
-      closeModal();
+      closeModal(true); // exiting = keep changes
     } else if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
       save();
     }
   };
+
+  // catch Escape even when focus isn't inside the modal (the bubble handler above
+  // only fires when a modal element is focused, so it stops here otherwise)
+  const handleWindowKeydown = (e: KeyboardEvent) => {
+    if (e.key === "Escape") {
+      closeModal(true);
+    }
+  };
 </script>
 
+<svelte:window onkeydown={handleWindowKeydown} />
+
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="modal-backdrop" onclick={closeModal}>
-  <div class="modal" onclick={(e) => e.stopPropagation()} onkeydowncapture={handleKeydown} role="dialog" tabindex="-1">
+<div class="modal-backdrop" onclick={() => closeModal(true)}>
+  <div class="modal" onclick={(e) => e.stopPropagation()} onkeydown={handleKeydown} role="dialog" tabindex="-1">
     <div class="modal-header">
       <h2
         class="node-title"
@@ -62,11 +79,11 @@
         contenteditable="true"
         spellcheck="false"
         onblur={handleLabelBlur}
-        onkeydowncapture={handleLabelKeydown}
+        onkeydown={handleLabelKeydown}
       >
         {label}
       </h2>
-      <button class="close-btn" title="close" onclick={closeModal}>✕</button>
+      <button class="close-btn" title="close" onclick={() => closeModal(true)}>✕</button>
     </div>
 
     <div class="field field-grow">
@@ -106,9 +123,9 @@
     </div>
 
     <div class="modal-footer">
-      <span class="hint">⌘/Ctrl+Enter to save · Esc to cancel</span>
+      <span class="hint">⌘/Ctrl+Enter or Esc to save · Cancel to discard</span>
       <div class="footer-btns">
-        <button class="btn" onclick={closeModal}>Cancel</button>
+        <button class="btn" onclick={cancel}>Cancel</button>
         <button class="btn btn-primary" onclick={save}>Save</button>
       </div>
     </div>
