@@ -332,8 +332,14 @@
   };
 
   //stop dragging node
-  const handleNodeDragStop: NodeTargetEventWithPointer = (event, defaultParentId: string | null = focusedNodeId) => {
-    console.log("handleNodeDragStop", event.nodes[0].id);
+  const handleNodeDragStop: NodeTargetEventWithPointer<MouseEvent | TouchEvent, Node> = (
+    event,
+    defaultParentId: string | null = focusedNodeId,
+  ) => {
+    if (event.targetNode === null) {
+      console.log("handleNodeDragStop called with null node");
+      return;
+    }
     const { clientX, clientY } = event?.event;
     const thisNode = event.targetNode;
     const parentId = getParentNodeId(clientX, clientY, thisNode.id);
@@ -349,7 +355,6 @@
     if (graph.isAncestor(thisNode.id, parentId)) {
       return;
     }
-    console.log("handleNodeDragStop 0:", graph.getNode("1").children.length);
     //reparent on backend
     let newPos = localToFlowPosition(thisNode.position, thisNode.parentId);
     if (parentId) {
