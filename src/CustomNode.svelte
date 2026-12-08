@@ -113,6 +113,14 @@
 </script>
 
 <div class="hover-menu" style="transform: translateX(-50%) translateY(-100%) scale({hoverMenuScale}); top: 0;">
+  <button title="edit" onclick={() => globals.editNodeMetadata(id)}>✎</button>
+  <button title="duplicate" onclick={() => globals.duplicateNode(id)}>⧉</button>
+  <button
+    title="focus node"
+    onclick={() => {
+      globals.setFocusedNode(id);
+    }}>⬇</button
+  >
   <button
     class="state-btn"
     class:active={!(completed || inProgress)}
@@ -130,15 +138,6 @@
     class:active={completed}
     title="mark as done"
     onclick={() => setTaskState(true, false)}>✓</button
-  >
-  <div class="hover-menu-divider"></div>
-  <button title="edit" onclick={() => globals.editNodeMetadata(id)}>✎</button>
-  <button title="duplicate" onclick={() => globals.duplicateNode(id)}>⧉</button>
-  <button
-    title="focus node"
-    onclick={() => {
-      globals.setFocusedNode(id);
-    }}>⬇</button
   >
 </div>
 <div style={getOpacity()}>

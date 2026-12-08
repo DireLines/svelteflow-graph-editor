@@ -442,8 +442,16 @@ export class Graph {
     return result;
   }
   clearCompletedUnderNode(nodeId: string | null) {
-    const nodesBelow = nodeId === null ? this.nodes : getNodesBelow(this.getNode(nodeId));
-    for (const node of preorderTraverse(nodesBelow)) {
+    let roots = this.nodes;
+    if (nodeId !== null) {
+      const node = this.getNode(nodeId);
+      if (node === null) {
+        console.error("clearCompletedUnderNode: no node with id", nodeId);
+        return;
+      }
+      roots = node.children;
+    }
+    for (const node of preorderTraverse(roots)) {
       if (node.completed) {
         this.deleteNode(node.id);
       }

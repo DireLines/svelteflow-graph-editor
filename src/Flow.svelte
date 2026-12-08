@@ -337,7 +337,7 @@
     defaultParentId: string | null = focusedNodeId,
   ) => {
     if (event.targetNode === null) {
-      console.log("handleNodeDragStop called with null node");
+      console.log("handleNodeDragStop called with null node. event:", event);
       return;
     }
     const { clientX, clientY } = event?.event;
@@ -424,7 +424,7 @@
   };
 
   const clearCompleted = () => {
-    globals.graph.clearCompletedUnderNode(null);
+    globals.graph.clearCompletedUnderNode(focusedNodeId);
     refresh();
   };
 

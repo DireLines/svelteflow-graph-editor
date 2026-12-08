@@ -35,9 +35,9 @@
   position: absolute;
   left: 50%;
   transform-origin: bottom center;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, 20px);
   gap: 3px;
-  align-items: center;
   background: #1e1e1e;
   color: white;
   padding: 3px 5px;
@@ -88,14 +88,6 @@
   border-color: #49954a;
   color: #49954a;
   background: rgba(73, 149, 74, 0.12);
-}
-
-.hover-menu-divider {
-  width: 1px;
-  height: 13px;
-  background: #3a3a3a;
-  margin: 0 1px;
-  flex-shrink: 0;
 }
 
 .svelte-flow__node:hover .hover-menu,
